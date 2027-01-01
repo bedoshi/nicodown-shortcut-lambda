@@ -71,8 +71,10 @@ def find_video_id(shared):
 
 def download(video_id, workdir):
     options = {
-        "format": "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]",
+        # H.264 を優先し、なければ取れる形式にフォールバックして、MP4 にまとめる
+        "format": "bv*[vcodec^=avc1]+ba/bv*+ba/b",
         "merge_output_format": "mp4",
+        "postprocessors": [{"key": "FFmpegVideoRemuxer", "preferedformat": "mp4"}],
         "outtmpl": os.path.join(workdir, "%(id)s.%(ext)s"),
         "ffmpeg_location": "/usr/local/bin/ffmpeg",
         "match_filter": yt_dlp.utils.match_filter_func(f"duration <= {MAX_SECONDS}"),
