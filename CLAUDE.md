@@ -24,8 +24,11 @@ S3 のファイルは、呼び出しのたびに作成から1時間以上たっ�
 
 ## 状態
 - 確認済み: リンク抽出、403/400 の応答(依存ライブラリを差し替えた模擬テスト)、fxtwitter API の応答形式。
-- GitHub Actions: OIDC での AWS 認証は成功した。`sam deploy` は、コンパニオンスタック(`<スタック名>-<ID>-CompanionStack`)の `DescribeStacks` が `AccessDenied` で止まった。`docs/iam-deploy-policy.json` で許可済みだが、再実行の結果は未確認。
-- 未検証: AWS への配置の完了、実際の動画取得、ショートカットの動作、AWS の IP がニコニコに拒否されないか。
+- GitHub Actions でのデプロイ(大阪リージョン)は完了した。
+- PowerShell から関数 URL を呼び出し、ツイート URL から MP4 を作成して、署名付き URL が返るところまで確認した。
+  AWS の IP からでも、ニコニコへアクセスできた。
+  形式指定を `bv*[vcodec^=avc1]+ba/bv*+ba/b` に緩めたことで、取得できるようになった(最初の `ext=mp4` 指定では、形式が見つからずに 500 になった)。
+- 未検証: 返ってきた MP4 が写真アプリで再生できるか、ショートカットの動作、S3 の古いファイルの削除。
 
 ## 次の手順
 1. 大阪リージョン(ap-northeast-3)の CloudShell で、`.env.example` を `.env` にコピーし、`TOKEN` に `openssl rand -hex 32` の値を入れて `./deploy.sh`。
