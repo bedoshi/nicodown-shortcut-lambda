@@ -1,0 +1,15 @@
+# SAM のビルド成果物・デプロイ設定
+.aws-sam/
+samconfig.toml
+
+# 配布用 zip(ソースと重複)
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 秘密情報
+.env
+*.pem

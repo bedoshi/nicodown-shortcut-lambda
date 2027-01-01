@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  Token:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Secret sent by the shortcut in the x-token header
+
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteAfterOneDay
+            Status: Enabled
+            ExpirationInDays: 1
+
+  Function:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures: [x86_64]
+      MemorySize: 2048
+      Timeout: 600
+      EphemeralStorage:
+        Size: 2048
+      Environment:
+        Variables:
+          BUCKET: !Ref Bucket
+          TOKEN: !Ref Token
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref Bucket
+      FunctionUrlConfig:
+        AuthType: NONE
+    Metadata:
+      DockerContext: .
+      Dockerfile: Dockerfile
+
+Outputs:
+  Url:
+    Value: !GetAtt FunctionUrl.FunctionUrl
