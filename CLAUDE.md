@@ -40,7 +40,7 @@ S3 のファイルは、呼び出しのたびに作成から1時間以上たっ�
 GitHub Actions でデプロイする場合(CloudShell の代わり):
 - リージョンは大阪(`deploy.yml` の `AWS_REGION` = `ap-northeast-3`)。
 - リポジトリの Repository secrets に `AWS_ROLE_ARN`(デプロイ用ロールの ARN)と `TOKEN` を登録する。
-- ロールの信頼ポリシーと許可ポリシーは `docs/` を参照。`sub` の値は、`repo:<オーナー名>@<オーナーID>/<リポジトリ名>@<リポジトリID>:ref:refs/heads/main` の形式(名前に ID が付く)。`repo:bedoshi/...` では一致しない。
+- ロールの信頼ポリシーと許可ポリシーは `docs/` を参照。`sub` の値は、`repo:<オーナー名>@<オーナーID>/<リポジトリ名>@<リポジトリID>:ref:refs/heads/main` の形式(名前に ID が付く)。`repo:<オーナー名>/...` では一致しない。
 - Actions の「Deploy」を手動実行する。スタック名は `nicodown-shortcut-lambda`。
 
 ## 想定される問題

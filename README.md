@@ -27,7 +27,21 @@ iPhone のショートカットから、ツイート本文にあるニコニコ�
 - **CloudShell:** `.env.example` を `.env` にコピーして `TOKEN` を設定し、`./deploy.sh` を実行する。
 - **GitHub Actions:** リポジトリの Secrets に `AWS_ROLE_ARN` と `TOKEN` を登録し、Actions の「Deploy」を手動実行する。
 
-GitHub Actions 用の IAM ロールは、`docs/` の2つのポリシーで作ります。`<ACCOUNT_ID>` は自分の AWS アカウント ID に置き換えます。信頼ポリシーの `sub` には、オーナーとリポジトリの ID が付きます(`repo:<オーナー>@<ID>/<リポジトリ>@<ID>:ref:refs/heads/main`)。
+GitHub Actions 用の IAM ロールは、`docs/` の2つのポリシーで作ります。利用する人が、次のプレースホルダを自分の値に置き換えてください。
+
+| プレースホルダ | 置き換える値 | 使う場所 |
+| --- | --- | --- |
+| `<ACCOUNT_ID>` | 自分の AWS アカウント ID | 信頼ポリシー、許可ポリシー |
+| `<OWNER>` | GitHub のオーナー名(ユーザー名または Organization 名) | 信頼ポリシー |
+| `<OWNER_ID>` | そのオーナーの数値 ID | 信頼ポリシー |
+| `<REPO>` | リポジトリ名 | 信頼ポリシー |
+| `<REPO_ID>` | リポジトリの数値 ID | 信頼ポリシー |
+
+信頼ポリシーの `sub` は、`repo:<OWNER>@<OWNER_ID>/<REPO>@<REPO_ID>:ref:refs/heads/main` の形式です。名前だけの `repo:<OWNER>/<REPO>:...` では一致しません。
+
+- **数値 ID の調べ方:** `curl https://api.github.com/users/<OWNER>` の `id` がオーナー ID、`curl https://api.github.com/repos/<OWNER>/<REPO>` の `id` がリポジトリ ID です。
+- **ブランチ:** `main` 以外で実行する場合は、`refs/heads/` 以降を、そのブランチ名に変えます。
+- **確認:** ワークフローに、OIDC トークンの `sub` を表示するステップを一時的に足すと、実際の値を確認できます。
 
 ## 状態
 
