@@ -6,6 +6,7 @@ import re
 import tempfile
 import urllib.request
 import uuid
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 import boto3
@@ -21,6 +22,7 @@ NICO_URL = re.compile(
 TCO_URL = re.compile(r"https://t\.co/[A-Za-z0-9]+")
 MAX_SECONDS = 900
 LINK_SECONDS = 600
+KEEP_SECONDS = 3600
 
 
 class UserError(Exception):
@@ -85,15 +87,33 @@ def download(video_id, workdir):
     return os.path.join(workdir, files[0])
 
 
-def upload(path, video_id):
-    bucket = os.environ["BUCKET"]
+def s3_client():
     region = os.environ["AWS_REGION"]
-    s3 = boto3.client(
+    return boto3.client(
         "s3",
         region_name=region,
         endpoint_url=f"https://s3.{region}.amazonaws.com",
         config=Config(signature_version="s3v4"),
     )
+
+
+def delete_old_files(s3, bucket):
+    """作成から KEEP_SECONDS 以上たったファイルを削除する。"""
+    limit = datetime.now(timezone.utc) - timedelta(seconds=KEEP_SECONDS)
+    old = []
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket):
+        old += [{"Key": o["Key"]} for o in page.get("Contents", []) if o["LastModified"] < limit]
+    for start in range(0, len(old), 1000):
+        s3.delete_objects(Bucket=bucket, Delete={"Objects": old[start : start + 1000]})
+
+
+def upload(path, video_id):
+    bucket = os.environ["BUCKET"]
+    s3 = s3_client()
+    try:
+        delete_old_files(s3, bucket)
+    except Exception as error:  # 掃除の失敗で本処理を止めない
+        print(f"cleanup failed: {error!r}")
     key = f"{uuid.uuid4().hex}/{video_id}.mp4"
     s3.upload_file(path, bucket, key, ExtraArgs={"ContentType": "video/mp4"})
     return s3.generate_presigned_url(
