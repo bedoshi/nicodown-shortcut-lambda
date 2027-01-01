@@ -22,8 +22,8 @@ iPhone に新しいアプリを入れず、ショートカットから、ツイ�
 - 未検証: sam build、AWS への配置、実際の動画取得、ショートカットの動作、AWS の IP がニコニコに拒否されないか。
 
 ## 次の手順
-1. 東京リージョンの CloudShell で `sam build`、`sam deploy --guided --resolve-image-repos`。
-   `Token` には `openssl rand -hex 32` の値を使う。トークンはファイルに書かない。
+1. 東京リージョンの CloudShell で、`.env.example` を `.env` にコピーし、`TOKEN` に `openssl rand -hex 32` の値を入れて `./deploy.sh`。
+   `.env` は git に入れない(`.gitignore` 済み)。トークンをそれ以外のファイルに書かない。
 2. ショートカット: URL の内容を取得(POST、ヘッダ x-token、JSON の url に入力)
    → 辞書の値 download → 値があれば取得して写真アルバムに保存、なければ応答を表示。
 3. 短い動画で試す。
